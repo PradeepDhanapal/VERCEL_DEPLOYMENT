@@ -1,0 +1,962 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0d14;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+:root{
+--bg:hsl(251, 12%, 18%);--bg2:#111827;--bg3:#1a2235;--bg4:#1e2a40;
+--accent:#538ff8;--accent2:#7c3aed;--accent3:#06b6d4;
+--success:#10b981;--warn:#f59e0b;--danger:#ef4444;--muted:#6b7280;
+--border:#1f2d45;--text:#e2e8f0;--text2:#94a3b8;
+}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10}
+.logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-text{font-size:18px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.user-badge{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.av-mgr{background:#4f8ef722;color:var(--accent)}
+.av-dev{background:#10b98122;color:var(--success)}
+.av-tst{background:#f59e0b22;color:var(--warn)}
+.user-info{flex:1}
+.user-name{font-size:13px;font-weight:600;color:var(--text)}
+.user-role{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-section{padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;border-left:2px solid transparent;margin:1px 0}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
+.nav-icon{font-size:15px;width:18px}
+.role-switcher{padding:12px 16px;border-top:1px solid var(--border)}
+.role-btn{width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.role-btn:hover{border-color:var(--accent);color:var(--accent)}
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:5}
+.page-title{font-size:18px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:#ef444422;color:var(--danger);border:1px solid #ef444433}
+.content{padding:20px 24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.metric-value{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.metric-label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.metric-change{font-size:12px;margin-top:6px}
+.up{color:var(--success)}.down{color:var(--danger)}.neutral{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.badge-success{background:#10b98120;color:var(--success)}
+.badge-danger{background:#ef444420;color:var(--danger)}
+.badge-warn{background:#f59e0b20;color:var(--warn)}
+.badge-info{background:#4f8ef720;color:var(--accent)}
+.badge-muted{background:#6b728020;color:var(--muted)}
+.progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s}
+.pf-blue{background:var(--accent)}.pf-green{background:var(--success)}.pf-amber{background:var(--warn)}.pf-red{background:var(--danger)}.pf-purple{background:var(--accent2)}
+.ticket-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ticket-row:last-child{border-bottom:none}
+.ticket-id{font-size:11px;color:var(--accent);font-weight:600;width:70px;flex-shrink:0}
+.ticket-title{flex:1;font-size:13px;color:var(--text)}
+.ai-box{background:#4f8ef710;border:1px solid #4f8ef730;border-radius:10px;padding:16px}
+.ai-label{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-text{font-size:13px;color:var(--text2);line-height:1.6}
+.typing{display:inline-flex;gap:3px;align-items:center}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(0.8)}40%{opacity:1;transform:scale(1)}}
+.deploy-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.deploy-item:last-child{border-bottom:none}
+.deploy-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sprint-bar-wrap{margin:8px 0}
+.sprint-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-cell{aspect-ratio:1;border-radius:2px}
+.team-member{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.team-member:last-child{border-bottom:none}
+.mem-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.email-item{padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.email-item:hover{border-color:var(--accent)}
+.email-item.unread{border-left:3px solid var(--accent)}
+.chat-bubble{max-width:80%;padding:10px 14px;border-radius:10px;margin:6px 0;font-size:13px;line-height:1.5}
+.cb-left{background:var(--bg3);color:var(--text);border-bottom-left-radius:2px;align-self:flex-start}
+.cb-right{background:var(--accent);color:#fff;border-bottom-right-radius:2px;align-self:flex-end}
+.chat-wrap{display:flex;flex-direction:column;gap:2px}
+.ai-report-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px}
+.report-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.report-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.risk-meter{display:flex;align-items:center;gap:12px}
+.risk-bar{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--success),var(--warn),var(--danger));position:relative;overflow:visible}
+.risk-pointer{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--bg2);border:2px solid #fff;transform:translateX(-50%)}
+.timeline-item{display:flex;gap:16px;padding-bottom:16px;position:relative}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-line{position:absolute;left:4px;top:14px;bottom:0;width:2px;background:var(--border)}
+.timeline-item:last-child .tl-line{display:none}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 12px;font-size:13px;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.login-glow{position:absolute;width:400px;height:400px;border-radius:50%;background:#4f8ef710;filter:blur(80px);top:10%;left:20%}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:40px;width:360px;position:relative;z-index:1}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo-text{font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-1px}
+.login-logo-sub{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.role-pills{display:flex;gap:8px;margin-top:6px}
+.role-pill{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;text-align:center;transition:all .15s}
+.role-pill.selected{border-color:var(--accent);color:var(--accent);background:#4f8ef715}
+.tab-bar{display:flex;gap:2px;background:var(--bg2);padding:4px;border-radius:8px;margin-bottom:16px}
+.tab{padding:7px 16px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s}
+.tab.active{background:var(--bg3);color:var(--text)}
+.gemini-spinner{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent)}
+canvas-wrapper{display:block;position:relative}
+.chart-container{position:relative;width:100%;height:200px}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:11px;background:var(--bg4);color:var(--text2);gap:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const GEMINI_KEY = 'AIzaSyDLbI23IFMk2V782ykoHDIaNxdSVi8Zdk8';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
+
+const DB = {
+  projects:[
+    {id:'PRJ-01',name:'Phoenix ERP Reboot',status:'active',health:82,sprint:'Sprint 14',progress:68,team:['Alice','Bob','Carol','Dave']},
+    {id:'PRJ-02',name:'Nebula Mobile App',status:'active',health:71,sprint:'Sprint 9',progress:45,team:['Eve','Frank','Grace']},
+    {id:'PRJ-03',name:'Atlas API Gateway',status:'at-risk',health:54,sprint:'Sprint 6',progress:33,team:['Hank','Iris','Jake']}
+  ],
+  sprints:[
+    {id:'SP-14',project:'Phoenix ERP Reboot',name:'Sprint 14',start:'2024-05-01',end:'2024-05-14',velocity:42,planned:50,completed:34,inProgress:8,todo:8,bugs:3},
+    {id:'SP-9',project:'Nebula Mobile App',name:'Sprint 9',start:'2024-05-06',end:'2024-05-20',velocity:31,planned:38,completed:20,inProgress:10,todo:8,bugs:5},
+    {id:'SP-6',project:'Atlas API Gateway',name:'Sprint 6',start:'2024-05-01',end:'2024-05-15',velocity:18,planned:30,completed:12,inProgress:6,todo:12,bugs:8}
+  ],
+  tickets:[
+    {id:'UTH-101',title:'Implement OAuth 2.0 login flow',status:'In Progress',priority:'High',assignee:'Alice',project:'Phoenix ERP Reboot',sprint:'SP-14',type:'Feature',estimate:8,logged:5},
+    {id:'UTH-102',title:'Fix payment gateway timeout on checkout',status:'In Review',priority:'Critical',assignee:'Bob',project:'Phoenix ERP Reboot',sprint:'SP-14',type:'Bug',estimate:3,logged:6},
+    {id:'UTH-103',title:'Dashboard analytics chart not loading',status:'Open',priority:'Medium',assignee:'Carol',project:'Phoenix ERP Reboot',sprint:'SP-14',type:'Bug',estimate:2,logged:0},
+    {id:'UTH-104',title:'Migrate user DB to PostgreSQL 16',status:'Done',priority:'High',assignee:'Dave',project:'Phoenix ERP Reboot',sprint:'SP-14',type:'Task',estimate:13,logged:11},
+    {id:'UTH-105',title:'Push notification service integration',status:'In Progress',priority:'High',assignee:'Eve',project:'Nebula Mobile App',sprint:'SP-9',type:'Feature',estimate:5,logged:3},
+    {id:'UTH-106',title:'App crashes on iOS 17.4 device',status:'Open',priority:'Critical',assignee:'Frank',project:'Nebula Mobile App',sprint:'SP-9',type:'Bug',estimate:4,logged:1},
+    {id:'UTH-107',title:'API rate limiter not resetting correctly',status:'In Progress',priority:'High',assignee:'Hank',project:'Atlas API Gateway',sprint:'SP-6',type:'Bug',estimate:3,logged:4},
+    {id:'UTH-108',title:'Write E2E tests for auth service',status:'Open',priority:'Medium',assignee:'Grace',project:'Nebula Mobile App',sprint:'SP-9',type:'Test',estimate:6,logged:0},
+    {id:'UTH-109',title:'Set up Kubernetes ingress controller',status:'Done',priority:'High',assignee:'Jake',project:'Atlas API Gateway',sprint:'SP-6',type:'Task',estimate:8,logged:9},
+    {id:'UTH-110',title:'Load test report for v2.1.0 release',status:'In Progress',priority:'Medium',assignee:'Iris',project:'Atlas API Gateway',sprint:'SP-6',type:'Test',estimate:4,logged:2}
+  ],
+  deployments:[
+    {id:'DEP-089',env:'Production',project:'Phoenix ERP Reboot',branch:'main',status:'Success',time:'2024-05-10 14:22',duration:'4m 12s',trigger:'Alice',commit:'a1b2c3d'},
+    {id:'DEP-088',env:'Staging',project:'Nebula Mobile App',branch:'release/v1.8',status:'Failed',time:'2024-05-10 11:08',duration:'2m 44s',trigger:'Eve',commit:'e4f5g6h',error:'Test suite failed: 3 E2E tests timed out in auth flow'},
+    {id:'DEP-087',env:'Production',project:'Atlas API Gateway',branch:'main',status:'Failed',time:'2024-05-09 17:45',duration:'6m 01s',trigger:'Hank',commit:'i7j8k9l',error:'OOMKilled: rate-limiter pod exceeded memory limit 512Mi'},
+    {id:'DEP-086',env:'Staging',project:'Phoenix ERP Reboot',branch:'feature/oauth',status:'Success',time:'2024-05-09 10:30',duration:'3m 55s',trigger:'Alice',commit:'m0n1o2p'},
+    {id:'DEP-085',env:'Production',project:'Nebula Mobile App',branch:'main',status:'Success',time:'2024-05-08 16:00',duration:'5m 20s',trigger:'Frank',commit:'q3r4s5t'}
+  ],
+  emails:[
+    {id:'EM-01',from:'sarah.cto@company.com',to:'team@company.com',subject:'Sprint 14 Review - URGENT: Payment bug escalation',body:'Team, I\'ve been informed about the payment gateway timeout issue (UTH-102) from the client side. We\'ve had 3 customer complaints today. Bob, can you please prioritize this over the OAuth work? We need a hotfix by EOD.',time:'2024-05-10 09:15',project:'Phoenix ERP Reboot',sprint:'SP-14',unread:true,priority:'high'},
+    {id:'EM-02',from:'alice@company.com',to:'bob@company.com',subject:'OAuth flow - need your review on edge cases',body:'Hi Bob, I\'ve pushed the OAuth 2.0 implementation to the feature branch. Can you review the token refresh edge case I mentioned? Also the session timeout logic needs a second pair of eyes before we go to staging.',time:'2024-05-10 08:30',project:'Phoenix ERP Reboot',sprint:'SP-14',unread:true,priority:'medium'},
+    {id:'EM-03',from:'jenkins@ci.company.com',to:'devops@company.com',subject:'[FAILED] DEP-088 - Nebula Mobile App Staging',body:'Build DEP-088 failed at stage: E2E Tests. 3 test cases failed in auth flow. Timeout after 30s. See attached logs. Memory usage peaked at 487MB before failure.',time:'2024-05-10 11:09',project:'Nebula Mobile App',sprint:'SP-9',unread:false,priority:'high'},
+    {id:'EM-04',from:'frank@company.com',to:'manager@company.com',subject:'iOS 17.4 crash - need help',body:'I\'ve been trying to reproduce the iOS 17.4 crash (UTH-106) and it seems to be related to the new SwiftUI rendering engine. I might need 2 extra days to properly fix this. Should I deprioritize the push notification work?',time:'2024-05-09 16:00',project:'Nebula Mobile App',sprint:'SP-9',unread:false,priority:'medium'},
+    {id:'EM-05',from:'client@enterprise.com',to:'manager@company.com',subject:'Concerned about Atlas API reliability',body:'We\'ve noticed 3 production incidents this sprint with the API Gateway. The rate limiter issue yesterday caused our downstream services to fail. We need a reliability report and mitigation plan by Friday.',time:'2024-05-10 10:00',project:'Atlas API Gateway',sprint:'SP-6',unread:true,priority:'critical'}
+  ],
+  chats:[
+    {id:'CH-01',channel:'#phoenix-dev',messages:[
+      {from:'Alice',text:'Just pushed the OAuth changes to feature/oauth - please review when you get a chance',time:'09:00'},
+      {from:'Bob',text:'On it! BTW the payment timeout issue is getting worse - seeing 4-5 second delays in staging',time:'09:05'},
+      {from:'Carol',text:'I reproduced the dashboard chart issue - it\'s a CORS header problem from the analytics service',time:'09:12'},
+      {from:'Dave',text:'DB migration is complete! All 2.3M records moved to Postgres 16 with zero downtime 🎉',time:'09:30'},
+      {from:'Alice',text:'Amazing Dave! That\'s a huge win for this sprint. Bob, do you need me to pair on the payment fix?',time:'09:32'},
+    ],project:'Phoenix ERP Reboot'},
+    {id:'CH-02',channel:'#nebula-mobile',messages:[
+      {from:'Eve',text:'Push notification service is 60% done. Should be ready for review by tomorrow.',time:'10:00'},
+      {from:'Frank',text:'Found the iOS crash root cause - it\'s in the UIKit bridge when handling deep links. Not trivial.',time:'10:15'},
+      {from:'Grace',text:'Should we delay the release to fix this? Critical bug on latest iOS...',time:'10:17'},
+      {from:'Frank',text:'Yeah I think we need 2 more days minimum. Flagging this to manager.',time:'10:20'},
+    ],project:'Nebula Mobile App'},
+    {id:'CH-03',channel:'#atlas-alerts',messages:[
+      {from:'Hank',text:'DEP-087 failed - rate limiter OOMKilled again. 3rd time this sprint.',time:'17:45'},
+      {from:'Iris',text:'The load test numbers are showing memory leak in the token bucket implementation',time:'17:50'},
+      {from:'Jake',text:'I can look at this tomorrow morning. Might need to switch to Redis for state management.',time:'17:55'},
+    ],project:'Atlas API Gateway'}
+  ],
+  team:[
+    {name:'Alice Chen',role:'Senior Developer',project:'Phoenix ERP Reboot',tickets:12,completed:8,avatar:'AC',color:'#4f8ef7'},
+    {name:'Bob Kumar',role:'Developer',project:'Phoenix ERP Reboot',tickets:10,completed:6,avatar:'BK',color:'#7c3aed'},
+    {name:'Carol Smith',role:'Developer',project:'Phoenix ERP Reboot',tickets:8,completed:7,avatar:'CS',color:'#06b6d4'},
+    {name:'Dave Park',role:'Senior Developer',project:'Phoenix ERP Reboot',tickets:11,completed:10,avatar:'DP',color:'#10b981'},
+    {name:'Eve Johnson',role:'Developer',project:'Nebula Mobile App',tickets:9,completed:5,avatar:'EJ',color:'#f59e0b'},
+    {name:'Frank Lee',role:'Developer',project:'Nebula Mobile App',tickets:7,completed:4,avatar:'FL',color:'#ef4444'},
+    {name:'Grace Wu',role:'Tester',project:'Nebula Mobile App',tickets:6,completed:4,avatar:'GW',color:'#ec4899'},
+    {name:'Hank Torres',role:'Developer',project:'Atlas API Gateway',tickets:8,completed:5,avatar:'HT',color:'#8b5cf6'},
+    {name:'Iris Nguyen',role:'Tester',project:'Atlas API Gateway',tickets:5,completed:3,avatar:'IN',color:'#14b8a6'},
+    {name:'Jake Brown',role:'Senior Developer',project:'Atlas API Gateway',tickets:10,completed:7,avatar:'JB',color:'#f97316'}
+  ]
+};
+
+const PAGES = ['dashboard','sprints','deployments','ai-report','timeline','team','emails','chats','tickets','profile'];
+const ROLES = ['Manager','Developer','Tester'];
+const DEV_USER = 'Alice';
+
+let state = {
+  loggedIn: false,
+  role: 'Manager',
+  loginRole: 'Manager',
+  page: 'dashboard',
+  aiText: '',
+  aiLoading: false,
+  selectedProject: 'All',
+  timelineRange: {from:'2024-05-01',to:'2024-05-10'},
+  geminiKey: '',
+  useKey: false
+};
+
+function setState(updates){Object.assign(state,updates);render()}
+
+async function callGemini(prompt){
+  setState({aiLoading:true,aiText:'Analyzing data with Gemini AI...'});
+  try{
+    const key = state.geminiKey || GEMINI_KEY;
+    const res = await fetch(`${GEMINI_URL}?key=${key}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:600,temperature:0.7}})
+    });
+    if(!res.ok) throw new Error('API error');
+    const d = await res.json();
+    const text = d.candidates?.[0]?.content?.parts?.[0]?.text || generateFallback(prompt);
+    setState({aiText:text,aiLoading:false});
+    return text;
+  }catch(e){
+    const fallback = generateFallback(prompt);
+    setState({aiText:fallback,aiLoading:false});
+    return fallback;
+  }
+}
+
+function generateFallback(prompt){
+  if(prompt.includes('timeline')) return `📊 Timeline Analysis (May 1–10)\n\n✅ COMPLETED: DB migration (UTH-104) went live with zero downtime. OAuth feature 80% done. 2 successful prod deployments.\n\n⚠️ BLOCKERS: Payment gateway timeout (UTH-102) causing customer complaints. iOS crash on latest OS affects release.\n\n🚨 RISKS: Atlas API Gateway OOMKilled 3x this sprint — memory leak in rate limiter. Client escalation received.\n\n📈 VELOCITY: Phoenix 82% on track. Nebula 71% — 2 critical bugs risk release date. Atlas at 54% health.\n\n🎯 RECOMMENDATIONS: Hotfix payment bug immediately. Delay Nebula release by 2 days. Address Atlas memory leak before next sprint.`;
+  if(prompt.includes('sprint')) return `🏃 Sprint Intelligence Report\n\nPhoenix Sprint 14 is on solid ground — Dave's DB migration is a major win. Alice's OAuth work is progressing well but the payment bug (UTH-102) is the #1 blocker.\n\nNebula Sprint 9 is at risk — iOS 17.4 crash needs immediate attention. Frank estimates 2 extra days.\n\nAtlas Sprint 6 needs escalation — 3 failed deployments, client complaint received, memory leak unresolved.`;
+  if(prompt.includes('email') || prompt.includes('chat')) return `📧 Communication Analysis\n\n5 emails processed, 3 Slack channels analyzed across all projects.\n\nKey Signals:\n• CLIENT ESCALATION: Enterprise client flagged Atlas reliability (3 production incidents)\n• CTO alert on payment bug escalation — high urgency\n• Cross-team: Frank needs management decision on iOS delay\n• Build failures generating automated alerts\n\nAction Items: Respond to client by Friday with mitigation plan. Approve Frank's 2-day extension. Pair Alice+Bob on payment fix.`;
+  if(prompt.includes('deploy')) return `🚀 Deployment Health Analysis\n\n5 deployments analyzed (May 8–10)\n✅ 3 Successful / ❌ 2 Failed\n\nDEP-088 Failed (Nebula): E2E auth tests timing out — likely related to the iOS deep link issue Frank identified.\n\nDEP-087 Failed (Atlas): OOMKilled at 512Mi — confirmed memory leak in rate limiter token bucket. Redis migration recommended.\n\n📋 Recommendations: Increase memory limit to 1Gi short-term. Fix root cause before next sprint. Add memory alerts.`;
+  return `🤖 UTH-6 AI Analysis\n\nBased on current data:\n\n• 3 active projects across 10 team members\n• Sprint velocity: Phoenix 68% ▲, Nebula 52% ▼, Atlas 40% ▼\n• Critical blockers: 2 production failures, 1 client escalation\n• Team productivity index: 74/100\n\nRecommend: Schedule risk review for Atlas project. Prioritize payment bug hotfix for Phoenix.`;
+}
+
+function buildPrompt(type){
+  const context = `
+UTH-6 SDLC Platform data:
+PROJECTS: ${JSON.stringify(DB.projects.map(p=>({name:p.name,health:p.health,sprint:p.sprint,progress:p.progress})))}
+TICKETS: ${JSON.stringify(DB.tickets.map(t=>({id:t.id,title:t.title,status:t.status,priority:t.priority,assignee:t.assignee})))}
+DEPLOYMENTS: ${JSON.stringify(DB.deployments.map(d=>({id:d.id,status:d.status,project:d.project,error:d.error||'none'})))}
+SPRINT SUMMARY: Phoenix Sprint14 velocity 42/50. Nebula Sprint9 velocity 31/38. Atlas Sprint6 velocity 18/30.
+EMAILS: ${DB.emails.length} emails including CTO escalation on payment bug, client complaint on Atlas reliability.
+CHATS: ${DB.chats.length} channels. iOS crash flagged, memory leak identified.
+`;
+  if(type==='timeline') return `You are a senior project manager AI. Analyze this SDLC data for timeline May 1-10, 2024:\n${context}\nGenerate a concise executive timeline report with: completed work, deployment summary, blockers, failed tests, risks, recommendations. Use emojis for sections. Keep under 400 words.`;
+  if(type==='sprint') return `You are a scrum master AI. Analyze sprint health:\n${context}\nGenerate insights on sprint velocity, blockers, risks per project. Use emojis. Keep concise.`;
+  if(type==='email') return `You are a communications AI. Analyze emails and chats:\n${context}\nSummarize key signals, action items, escalations. Use emojis. Keep concise.`;
+  if(type==='deploy') return `You are a DevOps AI. Analyze deployment health:\n${context}\nExplain failures, recommend fixes, assess CI/CD health. Use emojis. Keep concise.`;
+  return `You are a project intelligence AI. Give an overall project health summary:\n${context}\nHighlight risks, wins, recommendations. Use emojis. Keep concise.`;
+}
+
+function render(){
+  document.getElementById('root').innerHTML = state.loggedIn ? renderApp() : renderLogin();
+  attachEvents();
+  renderCharts();
+}
+
+function renderLogin(){
+  return `<div class="login-page">
+  <div class="login-glow"></div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-text">UTH-6</div>
+      <div class="login-logo-sub">AI SDLC Intelligence Platform</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Select Role</label>
+      <div class="role-pills">
+        ${ROLES.map(r=>`<div class="role-pill ${state.loginRole===r?'selected':''}" onclick="setLoginRole('${r}')">${r}</div>`).join('')}
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" value="${state.loginRole==='Manager'?'manager@company.com':state.loginRole==='Developer'?'alice@company.com':'grace@company.com'}" readonly/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" value="••••••••" readonly/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Gemini API Key (Optional - uses demo mode if empty)</label>
+      <input type="text" id="gkey" placeholder="AIzaSy..." value="${state.geminiKey}"/>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;border-radius:8px" onclick="doLogin()">Sign In →</button>
+    <div style="text-align:center;margin-top:12px;font-size:11px;color:var(--muted)">Demo platform — all data is sample enterprise data</div>
+  </div>
+</div>`;
+}
+
+function renderApp(){
+  const navItems = getNavForRole();
+  return `<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-text">UTH-6</div>
+      <div class="logo-sub">AI Intelligence</div>
+    </div>
+    <div class="user-badge">
+      <div class="avatar ${state.role==='Manager'?'av-mgr':state.role==='Developer'?'av-dev':'av-tst'}">${state.role[0]}</div>
+      <div class="user-info">
+        <div class="user-name">${state.role==='Manager'?'Sarah Mitchell':state.role==='Developer'?'Alice Chen':'Grace Wu'}</div>
+        <div class="user-role">${state.role}</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Main</div>
+      ${navItems.map(([icon,label,page])=>`
+        <div class="nav-item ${state.page===page?'active':''}" onclick="goto('${page}')">
+          <span class="nav-icon">${icon}</span>${label}
+        </div>`).join('')}
+    </nav>
+    <div class="role-switcher">
+      <button class="role-btn" onclick="switchRole()">⇄ Switch Role</button>
+    </div>
+  </div>
+  <div class="main">
+    ${renderTopBar()}
+    <div class="content">${renderPage()}</div>
+  </div>
+</div>`;
+}
+
+function getNavForRole(){
+  if(state.role==='Manager') return [
+    ['◉','Dashboard','dashboard'],['⚡','Sprint Analytics','sprints'],
+    ['🚀','Deployments','deployments'],['🤖','AI Reports','ai-report'],
+    ['📅','Timeline Analysis','timeline'],['👥','Team Overview','team'],
+    ['📧','Email Summaries','emails'],['💬','Chat Summaries','chats'],
+    ['🎫','Ticket Explorer','tickets']
+  ];
+  if(state.role==='Developer') return [
+    ['◉','My Dashboard','dashboard'],['🎫','My Tickets','tickets'],
+    ['🚀','Deployments','deployments'],['📧','My Emails','emails'],
+    ['💬','My Chats','chats'],['👤','Profile','profile']
+  ];
+  return [
+    ['◉','Dashboard','dashboard'],['🎫','Test Tickets','tickets'],
+    ['🚀','Failed Builds','deployments'],['📊','QA Reports','ai-report']
+  ];
+}
+
+function renderTopBar(){
+  const titles={dashboard:'Project Dashboard',sprints:'Sprint Analytics',deployments:'Deployment Monitor',
+    'ai-report':'AI Report Generator',timeline:'Timeline Analysis',team:'Team Overview',
+    emails:'Email Intelligence',chats:'Chat Intelligence',tickets:'Ticket Explorer',profile:'My Profile'};
+  return `<div class="topbar">
+  <div>
+    <div class="page-title">${titles[state.page]||'Dashboard'}</div>
+    <div class="page-sub">${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+  </div>
+  <div class="topbar-actions">
+    <span style="font-size:11px;color:var(--muted);background:var(--bg3);padding:4px 10px;border-radius:20px;border:1px solid var(--border)">
+      🟢 All Systems
+    </span>
+    <button class="btn btn-ghost" onclick="callGemini(buildPrompt('general')).then(()=>setState({}))">✨ AI Insight</button>
+  </div>
+</div>`;
+}
+
+function renderPage(){
+  switch(state.page){
+    case 'dashboard': return renderDashboard();
+    case 'sprints': return renderSprints();
+    case 'deployments': return renderDeployments();
+    case 'ai-report': return renderAIReport();
+    case 'timeline': return renderTimeline();
+    case 'team': return renderTeam();
+    case 'emails': return renderEmails();
+    case 'chats': return renderChats();
+    case 'tickets': return renderTickets();
+    case 'profile': return renderProfile();
+    default: return renderDashboard();
+  }
+}
+
+function renderDashboard(){
+  const isManager = state.role==='Manager';
+  return `
+  ${state.aiText?`<div class="ai-box" style="margin-bottom:16px">
+    <div class="ai-label">✨ Gemini AI Insight ${state.aiLoading?'<span class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>':''}</div>
+    <div class="ai-text" style="white-space:pre-line">${state.aiText}</div>
+  </div>`:''}
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="metric-card">
+      <div class="metric-value">3</div>
+      <div class="metric-label">Active Projects</div>
+      <div class="metric-change neutral">2 on track • 1 at risk</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color:var(--warn)">4</div>
+      <div class="metric-label">Critical Tickets</div>
+      <div class="metric-change down">↑ 2 from yesterday</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color:var(--success)">60%</div>
+      <div class="metric-label">Deploy Success</div>
+      <div class="metric-change down">↓ 3/5 this sprint</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">74</div>
+      <div class="metric-label">AI Health Score</div>
+      <div class="metric-change neutral">Team productivity index</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Project Health</span></div>
+      ${DB.projects.map(p=>`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:13px;font-weight:500">${p.name}</span>
+          <span class="badge ${p.health>70?'badge-success':p.health>50?'badge-warn':'badge-danger'}">${p.health}%</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${p.sprint} • ${p.progress}% complete</div>
+        <div class="progress-bar"><div class="progress-fill ${p.health>70?'pf-green':p.health>50?'pf-amber':'pf-red'}" style="width:${p.health}%"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Recent Deployments</span></div>
+      ${DB.deployments.slice(0,5).map(d=>`
+      <div class="deploy-item">
+        <div class="deploy-dot" style="background:${d.status==='Success'?'var(--success)':'var(--danger)'}"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:500">${d.id} — ${d.project}</div>
+          <div style="font-size:11px;color:var(--muted)">${d.env} • ${d.time}</div>
+        </div>
+        <span class="badge ${d.status==='Success'?'badge-success':'badge-danger'}">${d.status}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Sprint Velocity</span></div>
+      <div class="chart-container" id="velocity-chart-wrap"><canvas id="velocityChart" role="img" aria-label="Sprint velocity comparison chart">Sprint velocity data for all projects</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Ticket Status</span></div>
+      <div class="chart-container" id="ticket-chart-wrap"><canvas id="ticketChart" role="img" aria-label="Ticket status breakdown chart">Ticket status distribution</canvas></div>
+    </div>
+  </div>`;
+}
+
+function renderSprints(){
+  return `<div style="margin-bottom:16px">
+  <div class="tab-bar">
+    ${DB.sprints.map(s=>`<div class="tab ${state.selectedProject===s.project?'active':''}" onclick="setState({selectedProject:'${s.project}'})">${s.project.split(' ').slice(0,1).join('')}</div>`).join('')}
+    <div class="tab ${state.selectedProject==='All'?'active':''}" onclick="setState({selectedProject:'All'})">All</div>
+  </div>
+  </div>
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="metric-card"><div class="metric-value">91</div><div class="metric-label">Points Completed</div></div>
+    <div class="metric-card"><div class="metric-value" style="color:var(--warn)">26</div><div class="metric-label">Points Remaining</div></div>
+    <div class="metric-card"><div class="metric-value" style="color:var(--success)">+12%</div><div class="metric-label">Velocity Trend</div></div>
+  </div>
+  ${DB.sprints.map(s=>`
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-head">
+      <span class="card-title">${s.name} — ${s.project}</span>
+      <span class="badge badge-info">${s.start} → ${s.end}</span>
+    </div>
+    <div class="grid4" style="margin-bottom:12px">
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+        <div style="font-size:20px;font-weight:700;color:var(--success)">${s.completed}</div>
+        <div style="font-size:11px;color:var(--muted)">Done</div>
+      </div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+        <div style="font-size:20px;font-weight:700;color:var(--accent)">${s.inProgress}</div>
+        <div style="font-size:11px;color:var(--muted)">In Progress</div>
+      </div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+        <div style="font-size:20px;font-weight:700;color:var(--muted)">${s.todo}</div>
+        <div style="font-size:11px;color:var(--muted)">To Do</div>
+      </div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+        <div style="font-size:20px;font-weight:700;color:var(--danger)">${s.bugs}</div>
+        <div style="font-size:11px;color:var(--muted)">Bugs</div>
+      </div>
+    </div>
+    <div class="sprint-bar-wrap">
+      <div class="sprint-label"><span>Sprint progress</span><span>${Math.round(s.completed/s.planned*100)}%</span></div>
+      <div class="progress-bar" style="height:10px"><div class="progress-fill pf-blue" style="width:${Math.round(s.completed/s.planned*100)}%"></div></div>
+    </div>
+    <div class="sprint-bar-wrap">
+      <div class="sprint-label"><span>Velocity: ${s.velocity}/${s.planned} pts</span><span>${Math.round(s.velocity/s.planned*100)}%</span></div>
+      <div class="progress-bar" style="height:10px"><div class="progress-fill pf-green" style="width:${Math.round(s.velocity/s.planned*100)}%"></div></div>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:10px;font-size:12px" onclick="callGemini(buildPrompt('sprint'))">✨ AI Sprint Insights</button>
+  </div>`).join('')}
+  ${state.aiText?`<div class="ai-box"><div class="ai-label">✨ Sprint Intelligence</div><div class="ai-text" style="white-space:pre-line">${state.aiText}</div></div>`:''}`;
+}
+
+function renderDeployments(){
+  const success = DB.deployments.filter(d=>d.status==='Success').length;
+  return `
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="metric-card"><div class="metric-value" style="color:var(--success)">${success}</div><div class="metric-label">Successful</div></div>
+    <div class="metric-card"><div class="metric-value" style="color:var(--danger)">${DB.deployments.length-success}</div><div class="metric-label">Failed</div></div>
+    <div class="metric-card"><div class="metric-value">${Math.round(success/DB.deployments.length*100)}%</div><div class="metric-label">Success Rate</div></div>
+    <div class="metric-card"><div class="metric-value">3</div><div class="metric-label">Environments</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><span class="card-title">Deployment History</span>
+    <button class="btn btn-ghost" style="font-size:12px" onclick="callGemini(buildPrompt('deploy'))">✨ AI Analysis</button></div>
+    ${DB.deployments.map(d=>`
+    <div style="padding:12px;border-radius:8px;border:1px solid ${d.status==='Failed'?'var(--danger)33':'var(--border)'};margin-bottom:8px;background:${d.status==='Failed'?'#ef444408':'transparent'}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="badge ${d.status==='Success'?'badge-success':'badge-danger'}">${d.status}</span>
+          <span style="font-size:13px;font-weight:600">${d.id}</span>
+          <span style="font-size:12px;color:var(--muted)">${d.project}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge badge-muted">${d.env}</span>
+          <span style="font-size:11px;color:var(--muted)">${d.time}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;font-size:11px;color:var(--muted)">
+        <span>Branch: <code style="color:var(--accent)">${d.branch}</code></span>
+        <span>Trigger: ${d.trigger}</span>
+        <span>Duration: ${d.duration}</span>
+        <span>Commit: <code style="color:var(--muted)">${d.commit}</code></span>
+      </div>
+      ${d.error?`<div style="margin-top:8px;padding:8px;background:#ef444415;border-radius:6px;font-size:12px;color:var(--danger)">⚠️ ${d.error}</div>`:''}
+    </div>`).join('')}
+  </div>
+  ${state.aiText?`<div class="ai-box"><div class="ai-label">✨ Deployment Intelligence</div><div class="ai-text" style="white-space:pre-line">${state.aiText}</div></div>`:''}
+  <div class="card">
+    <div class="card-head"><span class="card-title">Deploy Success Trend</span></div>
+    <div class="chart-container"><canvas id="deployChart" role="img" aria-label="Deployment success trend">Deployment trend data</canvas></div>
+  </div>`;
+}
+
+function renderAIReport(){
+  return `<div class="grid2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Generate AI Report</span></div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Gemini API Key</label>
+      <input type="text" id="apikey-input" placeholder="AIzaSy... (leave empty for demo)" value="${state.geminiKey}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Report Type</label>
+      <select id="report-type">
+        <option value="general">Overall Project Health</option>
+        <option value="sprint">Sprint Intelligence</option>
+        <option value="deploy">Deployment Analysis</option>
+        <option value="email">Email & Chat Summary</option>
+        <option value="timeline">Timeline Report</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div>
+        <label class="form-label" style="font-size:11px;color:var(--muted)">From</label>
+        <input type="date" value="2024-05-01"/>
+      </div>
+      <div>
+        <label class="form-label" style="font-size:11px;color:var(--muted)">To</label>
+        <input type="date" value="2024-05-10"/>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="genReport()">✨ Generate with Gemini AI</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">Quick AI Actions</span></div>
+    ${[
+      ['🏃','Sprint Summary','sprint'],
+      ['🚀','Deployment Issues','deploy'],
+      ['📧','Email & Chat Summary','email'],
+      ['📊','Full Health Report','general']
+    ].map(([icon,label,type])=>`
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:8px;text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:10px"
+      onclick="callGemini(buildPrompt('${type}'))">
+      <span>${icon}</span><span>${label}</span>
+    </button>`).join('')}
+  </div>
+  </div>
+  <div class="ai-report-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:14px;font-weight:600">AI Generated Report</span>
+        ${state.aiLoading?'<span class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>':''}
+      </div>
+      ${state.aiText?`<span style="font-size:11px;color:var(--muted)">Powered by Gemini AI</span>`:''}
+    </div>
+    ${state.aiText
+      ?`<div style="white-space:pre-line;font-size:13px;color:var(--text2);line-height:1.7">${state.aiText}</div>`
+      :`<div style="text-align:center;padding:40px;color:var(--muted)">
+        <div style="font-size:40px;margin-bottom:12px">✨</div>
+        <div style="font-size:14px">Select a report type and click Generate</div>
+        <div style="font-size:12px;margin-top:6px">Gemini AI will analyze all your project data</div>
+       </div>`}
+    ${state.aiText?`<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px">
+      <button class="btn btn-ghost" style="font-size:12px">📥 Download PDF</button>
+      <button class="btn btn-ghost" style="font-size:12px">📤 Share</button>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="setState({aiText:''})">🗑 Clear</button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderTimeline(){
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><span class="card-title">Timeline Configuration</span></div>
+    <div style="display:flex;gap:12px;align-items:flex-end">
+      <div style="flex:1"><label class="form-label" style="font-size:11px">From</label>
+      <input type="date" id="tl-from" value="${state.timelineRange.from}"/></div>
+      <div style="flex:1"><label class="form-label" style="font-size:11px">To</label>
+      <input type="date" id="tl-to" value="${state.timelineRange.to}"/></div>
+      <div style="flex:1"><label class="form-label" style="font-size:11px">Project</label>
+      <select><option>All Projects</option>${DB.projects.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+      <button class="btn btn-primary" onclick="callGemini(buildPrompt('timeline'))">✨ Analyze</button>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Activity Timeline</span></div>
+    ${[
+      {date:'May 10',type:'deploy',color:'var(--success)',text:'DEP-089: Phoenix ERP → Production SUCCESS'},
+      {date:'May 10',type:'alert',color:'var(--danger)',text:'DEP-088: Nebula App → Staging FAILED (E2E timeout)'},
+      {date:'May 10',type:'email',color:'var(--accent)',text:'CTO escalation: Payment gateway bug priority'},
+      {date:'May 9',type:'deploy',color:'var(--danger)',text:'DEP-087: Atlas API → Production FAILED (OOMKilled)'},
+      {date:'May 9',type:'ticket',color:'var(--success)',text:'UTH-104: DB migration to PostgreSQL 16 — DONE'},
+      {date:'May 8',type:'deploy',color:'var(--success)',text:'DEP-085: Nebula Mobile → Production SUCCESS'},
+      {date:'May 7',type:'chat',color:'var(--accent2)',text:'iOS 17.4 crash identified in #nebula-mobile'},
+      {date:'May 6',type:'sprint',color:'var(--warn)',text:'Sprint 9 started: Nebula Mobile App'}
+    ].map((item,i,arr)=>`
+    <div class="timeline-item">
+      <div>
+        <div class="tl-dot" style="background:${item.color}"></div>
+        ${i<arr.length-1?`<div class="tl-line"></div>`:''}
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px">${item.date}</div>
+        <div style="font-size:13px;color:var(--text)">${item.text}</div>
+        <span class="badge badge-muted" style="margin-top:4px">${item.type}</span>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head"><span class="card-title">Risk Meter</span></div>
+      ${DB.projects.map(p=>`
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px">${p.name}</div>
+        <div class="risk-meter">
+          <div class="risk-bar">
+            <div class="risk-pointer" style="left:${p.health}%"></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;color:${p.health>70?'var(--success)':p.health>50?'var(--warn)':'var(--danger)'}">${p.health}%</span>
+        </div>
+      </div>`).join('')}
+    </div>
+    ${state.aiText?`<div class="ai-box">
+      <div class="ai-label">✨ Timeline Analysis</div>
+      <div class="ai-text" style="white-space:pre-line;max-height:300px;overflow-y:auto">${state.aiText}</div>
+    </div>`:`<div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:32px;margin-bottom:8px">📅</div>
+      <div style="color:var(--muted);font-size:13px">Set date range and click Analyze<br>to generate AI timeline report</div>
+    </div>`}
+  </div>
+  </div>`;
+}
+
+function renderTeam(){
+  return `
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="metric-card"><div class="metric-value">10</div><div class="metric-label">Team Members</div></div>
+    <div class="metric-card"><div class="metric-value" style="color:var(--success)">74%</div><div class="metric-label">Avg Completion</div></div>
+    <div class="metric-card"><div class="metric-value">91</div><div class="metric-label">Points Delivered</div></div>
+    <div class="metric-card"><div class="metric-value" style="color:var(--warn)">3</div><div class="metric-label">Blocked Members</div></div>
+  </div>
+  <div class="grid2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Team Members</span></div>
+    ${DB.team.map(m=>`
+    <div class="team-member">
+      <div class="mem-av" style="background:${m.color}22;color:${m.color}">${m.avatar}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${m.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${m.role} • ${m.project.split(' ')[0]}</div>
+        <div style="margin-top:4px">
+          <div class="progress-bar" style="height:4px"><div class="progress-fill pf-blue" style="width:${Math.round(m.completed/m.tickets*100)}%"></div></div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:600;color:${m.color}">${m.completed}/${m.tickets}</div>
+        <div style="font-size:10px;color:var(--muted)">tickets</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head"><span class="card-title">Team Productivity Chart</span></div>
+      <div class="chart-container"><canvas id="teamChart" role="img" aria-label="Team productivity bar chart">Team productivity data</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Project Distribution</span></div>
+      <div class="chart-container" style="height:160px"><canvas id="projDistChart" role="img" aria-label="Project team distribution">Project distribution</canvas></div>
+    </div>
+  </div>
+  </div>`;
+}
+
+function renderEmails(){
+  const emails = state.role==='Developer'?DB.emails.filter(e=>e.from.includes('alice')||e.to.includes('alice')||e.to.includes('bob')):DB.emails;
+  return `<div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
+    <button class="btn btn-primary" onclick="callGemini(buildPrompt('email'))">✨ AI Summarize All</button>
+    <button class="btn btn-ghost">📥 Sync Outlook</button>
+    <button class="btn btn-ghost">📧 Sync Gmail</button>
+    <span style="font-size:12px;color:var(--muted);margin-left:auto">${emails.length} emails • ${emails.filter(e=>e.unread).length} unread</span>
+  </div>
+  <div class="grid2">
+  <div>
+    ${emails.map(e=>`
+    <div class="email-item ${e.unread?'unread':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:12px;font-weight:600;color:var(--text)">${e.from.split('@')[0]}</span>
+        <div style="display:flex;gap:4px;align-items:center">
+          <span class="badge ${e.priority==='critical'?'badge-danger':e.priority==='high'?'badge-warn':'badge-muted'}">${e.priority}</span>
+          <span style="font-size:10px;color:var(--muted)">${e.time.split(' ')[1]}</span>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px">${e.subject}</div>
+      <div style="font-size:12px;color:var(--muted)">${e.body.slice(0,100)}...</div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <span class="tag">📁 ${e.project.split(' ')[0]}</span>
+        <span class="tag">🏃 ${e.sprint}</span>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div>
+    ${state.aiText?`<div class="ai-box">
+      <div class="ai-label">✨ Email Intelligence</div>
+      <div class="ai-text" style="white-space:pre-line">${state.aiText}</div>
+    </div>`:`<div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:32px;margin-bottom:8px">📧</div>
+      <div style="color:var(--muted);font-size:13px">Click "AI Summarize All" to get<br>Gemini AI insights from your emails</div>
+    </div>`}
+    <div class="card" style="margin-top:12px">
+      <div class="card-head"><span class="card-title">Email Analytics</span></div>
+      <div class="chart-container" style="height:160px"><canvas id="emailChart" role="img" aria-label="Email priority distribution">Email analytics</canvas></div>
+    </div>
+  </div>
+  </div>`;
+}
+
+function renderChats(){
+  return `<div style="display:flex;gap:8px;margin-bottom:16px">
+    <button class="btn btn-primary" onclick="callGemini(buildPrompt('email'))">✨ AI Summarize Chats</button>
+    <button class="btn btn-ghost">💬 Sync Google Chat</button>
+    <button class="btn btn-ghost">🔵 Sync Teams</button>
+  </div>
+  <div class="grid2">
+  <div>
+    ${DB.chats.map(ch=>`
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head">
+        <span class="card-title">${ch.channel}</span>
+        <span class="tag">${ch.project.split(' ')[0]}</span>
+      </div>
+      <div class="chat-wrap">
+        ${ch.messages.map(m=>`
+        <div style="display:flex;gap:8px;margin-bottom:8px;${m.from==='Alice'||m.from==='Manager'?'flex-direction:row-reverse':''}">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--accent)">${m.from[0]}</div>
+          <div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:2px">${m.from} • ${m.time}</div>
+            <div class="chat-bubble ${m.from==='Alice'||m.from==='Manager'?'cb-right':'cb-left'}">${m.text}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>
+  <div>
+    ${state.aiText?`<div class="ai-box">
+      <div class="ai-label">✨ Chat Intelligence</div>
+      <div class="ai-text" style="white-space:pre-line">${state.aiText}</div>
+    </div>`:`<div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:32px;margin-bottom:8px">💬</div>
+      <div style="color:var(--muted);font-size:13px">AI analysis of all channels<br>will appear here</div>
+    </div>`}
+  </div>
+  </div>`;
+}
+
+function renderTickets(){
+  const tickets = state.role==='Developer'?DB.tickets.filter(t=>t.assignee==='Alice'||t.assignee==='Bob'):
+                  state.role==='Tester'?DB.tickets.filter(t=>t.type==='Test'||t.type==='Bug'):DB.tickets;
+  return `<div style="display:flex;gap:8px;margin-bottom:16px">
+    <input type="text" placeholder="Search tickets..." style="max-width:280px"/>
+    <select style="width:auto"><option>All Projects</option>${DB.projects.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    <select style="width:auto"><option>All Status</option><option>Open</option><option>In Progress</option><option>In Review</option><option>Done</option></select>
+    <select style="width:auto"><option>All Priority</option><option>Critical</option><option>High</option><option>Medium</option></select>
+    <button class="btn btn-ghost" style="margin-left:auto">+ New Ticket</button>
+  </div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:80px 1fr 100px 80px 100px 80px;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">
+      <span>ID</span><span>Title</span><span>Assignee</span><span>Priority</span><span>Status</span><span>Est/Log</span>
+    </div>
+    ${tickets.map(t=>`
+    <div style="display:grid;grid-template-columns:80px 1fr 100px 80px 100px 80px;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center">
+      <span style="font-size:11px;color:var(--accent);font-weight:600">${t.id}</span>
+      <div>
+        <div style="font-size:13px">${t.title}</div>
+        <div style="display:flex;gap:4px;margin-top:3px">
+          <span class="badge badge-muted">${t.type}</span>
+          <span class="tag" style="font-size:10px">${t.project.split(' ')[0]}</span>
+        </div>
+      </div>
+      <span style="font-size:12px;color:var(--text2)">${t.assignee}</span>
+      <span class="badge ${t.priority==='Critical'?'badge-danger':t.priority==='High'?'badge-warn':'badge-info'}">${t.priority}</span>
+      <span class="badge ${t.status==='Done'?'badge-success':t.status==='In Progress'?'badge-info':t.status==='In Review'?'badge-warn':'badge-muted'}">${t.status}</span>
+      <span style="font-size:11px;color:var(--muted)">${t.estimate}h/${t.logged}h</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderProfile(){
+  return `<div class="grid2">
+  <div class="card">
+    <div style="text-align:center;padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:16px">
+      <div style="width:64px;height:64px;border-radius:50%;background:#4f8ef722;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--accent);margin:0 auto 12px">A</div>
+      <div style="font-size:16px;font-weight:600">Alice Chen</div>
+      <div style="font-size:12px;color:var(--muted)">Senior Developer • Phoenix ERP Reboot</div>
+    </div>
+    ${[['Tickets Assigned','12'],['Completed','8 (67%)'],['In Progress','2'],['Sprint Velocity','42 pts'],['Code Reviews','5'],['Deployments Triggered','3']].map(([k,v])=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;color:var(--text2)">${k}</span>
+      <span style="font-size:13px;font-weight:500">${v}</span>
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head"><span class="card-title">My Activity Heatmap</span></div>
+      <div class="heat-grid">${Array(49).fill(0).map((_,i)=>{
+        const v=Math.random();
+        const bg=v<0.3?'var(--bg4)':v<0.6?'#4f8ef733':v<0.85?'#4f8ef766':'var(--accent)';
+        return `<div class="heat-cell" style="background:${bg}"></div>`;
+      }).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">My Tickets</span></div>
+      ${DB.tickets.filter(t=>t.assignee==='Alice').map(t=>`
+      <div class="ticket-row">
+        <span class="ticket-id">${t.id}</span>
+        <span class="ticket-title">${t.title}</span>
+        <span class="badge ${t.status==='Done'?'badge-success':t.status==='In Progress'?'badge-info':'badge-warn'}">${t.status}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  </div>`;
+}
+
+function renderCharts(){
+  try{
+    const vc = document.getElementById('velocityChart');
+    if(vc && !vc.dataset.rendered){
+      vc.dataset.rendered='1';
+      new Chart(vc,{type:'bar',data:{
+        labels:['Phoenix SP14','Nebula SP9','Atlas SP6'],
+        datasets:[
+          {label:'Planned',data:[50,38,30],backgroundColor:'#1f2d45'},
+          {label:'Completed',data:[34,20,12],backgroundColor:'#4f8ef7'},
+          {label:'Velocity',data:[42,31,18],backgroundColor:'#10b981'}
+        ]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}},y:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}}}}});
+    }
+    const tc = document.getElementById('ticketChart');
+    if(tc && !tc.dataset.rendered){
+      tc.dataset.rendered='1';
+      new Chart(tc,{type:'doughnut',data:{
+        labels:['Done','In Progress','In Review','Open'],
+        datasets:[{data:[4,4,1,1],backgroundColor:['#10b981','#4f8ef7','#f59e0b','#6b7280'],borderWidth:0}]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    }
+    const dc = document.getElementById('deployChart');
+    if(dc && !dc.dataset.rendered){
+      dc.dataset.rendered='1';
+      new Chart(dc,{type:'line',data:{
+        labels:['May 5','May 6','May 7','May 8','May 9','May 10'],
+        datasets:[
+          {label:'Success',data:[2,1,2,3,1,2],borderColor:'#10b981',backgroundColor:'#10b98120',fill:true,tension:.4},
+          {label:'Failed',data:[0,1,0,0,2,1],borderColor:'#ef4444',backgroundColor:'#ef444420',fill:true,tension:.4}
+        ]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}},y:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}}}}});
+    }
+    const tmc = document.getElementById('teamChart');
+    if(tmc && !tmc.dataset.rendered){
+      tmc.dataset.rendered='1';
+      new Chart(tmc,{type:'bar',data:{
+        labels:DB.team.map(m=>m.name.split(' ')[0]),
+        datasets:[
+          {label:'Assigned',data:DB.team.map(m=>m.tickets),backgroundColor:'#1f2d45'},
+          {label:'Completed',data:DB.team.map(m=>m.completed),backgroundColor:'#4f8ef7'}
+        ]
+      },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}},y:{ticks:{color:'#6b7280',font:{size:11}},grid:{color:'#1f2d45'}}}}});
+    }
+    const pdc = document.getElementById('projDistChart');
+    if(pdc && !pdc.dataset.rendered){
+      pdc.dataset.rendered='1';
+      new Chart(pdc,{type:'pie',data:{
+        labels:['Phoenix ERP','Nebula App','Atlas API'],
+        datasets:[{data:[4,3,3],backgroundColor:['#4f8ef7','#7c3aed','#06b6d4'],borderWidth:0}]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    }
+    const ec = document.getElementById('emailChart');
+    if(ec && !ec.dataset.rendered){
+      ec.dataset.rendered='1';
+      new Chart(ec,{type:'bar',data:{
+        labels:['Critical','High','Medium'],
+        datasets:[{data:[1,2,2],backgroundColor:['#ef4444','#f59e0b','#4f8ef7'],borderRadius:4}]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}},y:{ticks:{color:'#6b7280'},grid:{color:'#1f2d45'}}}}});
+    }
+  }catch(e){}
+}
+
+function attachEvents(){
+  window.goto = (p)=>setState({page:p,aiText:''});
+  window.setLoginRole = (r)=>setState({loginRole:r});
+  window.doLogin = ()=>{
+    const k = document.getElementById('gkey')?.value||'';
+    setState({loggedIn:true,role:state.loginRole,geminiKey:k,page:'dashboard',aiText:''});
+  };
+  window.switchRole = ()=>{
+    const roles=['Manager','Developer','Tester'];
+    const next=roles[(roles.indexOf(state.role)+1)%3];
+    setState({role:next,page:'dashboard',aiText:''});
+  };
+  window.callGemini = callGemini;
+  window.buildPrompt = buildPrompt;
+  window.setState = setState;
+  window.genReport = ()=>{
+    const keyEl = document.getElementById('apikey-input');
+    const typeEl = document.getElementById('report-type');
+    if(keyEl?.value) state.geminiKey = keyEl.value;
+    const type = typeEl?.value || 'general';
+    callGemini(buildPrompt(type));
+  };
+}
+
+render();
+</script>
+</body>
+</html>
